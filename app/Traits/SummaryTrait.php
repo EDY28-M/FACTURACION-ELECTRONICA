@@ -40,8 +40,11 @@ trait SummaryTrait
         
         $response = $fact->getResponse();
         
+        $pending = !empty($response['pending']);
+
         return [
-            'success' => ($response['status_code'] === 99) ? false : true,
+            'success' => !$pending && $response['status_code'] !== 99,
+            'pending' => $pending,
             'message' => $response['description'],
         ];
     }

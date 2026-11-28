@@ -42,21 +42,10 @@ class ConsultVoidedDocumentsCommand extends Command
      */
     public function handle()
     {
-        Log::info("Consulta ssss");
-        $records = Voided::where('state_type_id', '03')->get();
+        $result = app(\App\Http\Controllers\Tenant\VoidedController::class)->consultPendingVoided();
 
-        $fact = DB::connection('tenant')->transaction(function () use($records) {
+        Log::info("Consulta de documentos anulados: {$result['consulted']} consultada(s), {$result['pending']} pendiente(s), {$result['failed']} con error");
 
-            foreach ($records as $document) {
-
-                $facturalo = new Facturalo();
-                $facturalo->setDocument($document);
-                $facturalo->setType('voided');
-                $facturalo->statusSummary($document->ticket);
-            }
-        });
-
-        Log::info("Consulta de documentos anulados, realizado con éxito");
 
     }
 }

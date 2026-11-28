@@ -35,6 +35,7 @@ class ExtService extends BaseSunat
             $result->setCode($code);
 
             if ($this->isPending($code)) {
+                $result->setPending(true);
                 $result->setError($this->getCustomError($code));
 
                 return $result;
@@ -55,9 +56,28 @@ class ExtService extends BaseSunat
             }
         } catch (\SoapFault $e) {
             $result->setError($this->getErrorFromFault($e));
+            $result->setTemporary(self::isTemporaryFault($e));
         }
 
         return $result;
+    }
+
+    /**
+     * A fault of the service itself (soap-env:Server.*, e.g. "Failed to establish a backside
+     * connection") or of the transport (timeout, connection refused: faultcode HTTP) says nothing
+     * about the ticket. Client.* faults answer about the request (invalid ticket, credentials).
+     *
+     * @param \SoapFault $fault
+     *
+     * @return bool
+     */
+    public static function isTemporaryFault(\SoapFault $fault)
+    {
+        $code = (string) $fault->faultcode;
+        $colon = strrpos($code, ':');
+        $code = $colon === false ? $code : substr($code, $colon + 1);
+
+        return strcasecmp($code, 'HTTP') === 0 || preg_match('/^Server(\.|$)/i', $code) === 1;
     }
 
     /**

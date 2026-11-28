@@ -67,7 +67,8 @@ class VoidedController extends Controller
         $response = $facturalo->getResponse();
 
         return [
-            'success' => true,
+            'success' => empty($response['pending']),
+            'pending' => !empty($response['pending']),
             'data' => [
                 'filename' => $summary->filename,
                 'external_id' => $summary->external_id

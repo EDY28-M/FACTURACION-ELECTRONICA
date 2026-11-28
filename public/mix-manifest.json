@@ -2,7 +2,7 @@
     "/js/vendor.js": "/js/vendor.js?id=a5ab75686c7af2c90494",
     "/js/app.js": "/js/app.js?id=81d49b9d652f361ae4a1",
     "/css/auth.css": "/css/auth.css?id=348fd93b55ffc4bb2894",
-    "/js/manifest.js": "/js/manifest.js?id=d08c03062a7177bf6bf5",
+    "/js/manifest.js": "/js/manifest.js?id=cad460efb9eda0466725",
     "/js/chunk-tenant-payment-method-index.be5d8334f36b.js": "/js/chunk-tenant-payment-method-index.be5d8334f36b.js?id=85e770ac0dbc57207a87",
     "/js/chunk-tenant-payment-method-index.be5d8334f36b.js.map": "/js/chunk-tenant-payment-method-index.be5d8334f36b.js.map?id=726fcf10ea333a505adf",
     "/js/chunk-tenant-documents-invoice.12e76aca4461.js": "/js/chunk-tenant-documents-invoice.12e76aca4461.js?id=e0a619c68d12d165a18b",
@@ -375,7 +375,7 @@
     "/js/chunk-tenant-account-export.ad2195f0d50f.js.map": "/js/chunk-tenant-account-export.ad2195f0d50f.js.map?id=4cf38a07b3abb57fc860",
     "/js/app.js.map": "/js/app.js.map?id=b09dec4a43487f33111e",
     "/js/vendor.js.map": "/js/vendor.js.map?id=d652103537ea9f4f641c",
-    "/js/manifest.js.map": "/js/manifest.js.map?id=ec3f114136e6aa19af63",
+    "/js/manifest.js.map": "/js/manifest.js.map?id=a4d92f62a23a58d0217e",
     "/css/app.css": "/css/app.css?id=6c574b6c32c81119dd6c",
     "/css/pos.css": "/css/pos.css?id=9c105e2f69212bb2c983",
     "/js/chunk-tenant-documentary-files.bac39884fa37.js": "/js/chunk-tenant-documentary-files.bac39884fa37.js?id=93f715f0eec827178173",
@@ -1467,5 +1467,11 @@
     "/js/chunk-tenant-orders-index.7e58246549e7.js": "/js/chunk-tenant-orders-index.7e58246549e7.js?id=6b9662ed813557f4b3e2",
     "/js/chunk-tenant-orders-index.7e58246549e7.js.map": "/js/chunk-tenant-orders-index.7e58246549e7.js.map?id=27ffd33803dd6e4808bf",
     "/js/chunk-tenant-pos-index.f82f22034850.js": "/js/chunk-tenant-pos-index.f82f22034850.js?id=19230f5ac0ef02a0b0da",
-    "/js/chunk-tenant-pos-index.f82f22034850.js.map": "/js/chunk-tenant-pos-index.f82f22034850.js.map?id=bb2b17528615a40c4aa3"
+    "/js/chunk-tenant-pos-index.f82f22034850.js.map": "/js/chunk-tenant-pos-index.f82f22034850.js.map?id=bb2b17528615a40c4aa3",
+    "/js/chunk-tenant-pos-index.047bf69b9408.js": "/js/chunk-tenant-pos-index.047bf69b9408.js?id=970abab8321d0a73c76f",
+    "/js/chunk-tenant-pos-index.047bf69b9408.js.map": "/js/chunk-tenant-pos-index.047bf69b9408.js.map?id=baa56071d9025436f4a5",
+    "/js/chunk-tenant-pos-index.21ae516e3af2.js": "/js/chunk-tenant-pos-index.21ae516e3af2.js?id=bced0053498efc6591da",
+    "/js/chunk-tenant-pos-index.21ae516e3af2.js.map": "/js/chunk-tenant-pos-index.21ae516e3af2.js.map?id=c0e9f81aad32a3e2667c",
+    "/js/chunk-tenant-pos-index.b56f96482a3d.js": "/js/chunk-tenant-pos-index.b56f96482a3d.js?id=27b1f31dd57fd4594633",
+    "/js/chunk-tenant-pos-index.b56f96482a3d.js.map": "/js/chunk-tenant-pos-index.b56f96482a3d.js.map?id=010eeb152187f921e26c"
 }

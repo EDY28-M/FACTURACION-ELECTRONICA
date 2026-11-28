@@ -138,7 +138,7 @@
                                             <small class="form-control-feedback" v-if="errors.sale_unit_price" v-text="errors.sale_unit_price[0]"></small>
                                         </div>
                                     </div>
-                                    <div class="col-md-8">
+                                    <div class="col-md-8" v-if="false">
                                         <div class="form-group" :class="{'has-danger': errors.sale_affectation_igv_type_id}">
                                             <label class="control-label">Tipo de afectación (Venta)</label>
                                             <el-select v-model="form.sale_affectation_igv_type_id" @change="changeAffectationIgvType">
@@ -189,7 +189,7 @@
                                             <small class="form-control-feedback" v-if="errors.purchase_unit_price" v-text="errors.purchase_unit_price[0]"></small>
                                         </div>
                                     </div>
-                                    <div class="col-md-8">
+                                    <div class="col-md-8" v-if="false">
                                         <div class="form-group" :class="{'has-danger': errors.purchase_affectation_igv_type_id}">
                                             <label class="control-label">Tipo de afectación (Compra)</label>
                                             <el-select v-model="form.purchase_affectation_igv_type_id">
@@ -287,11 +287,17 @@
                     this.affectation_igv_types = response.data.affectation_igv_types
                     this.warehouse = (response.data.warehouse) ? response.data.warehouse:{id:1, establishment_id:1, description:'Almacén Oficina Principal'}
 
-                    this.form.sale_affectation_igv_type_id = (this.affectation_igv_types.length > 0)?this.affectation_igv_types[0].id:null
-                    this.form.purchase_affectation_igv_type_id = (this.affectation_igv_types.length > 0)?this.affectation_igv_types[0].id:null
+                    this.form.sale_affectation_igv_type_id = this.defaultAffectationIgvTypeId()
+                    this.form.purchase_affectation_igv_type_id = this.defaultAffectationIgvTypeId()
                 })
         },
         methods: { 
+            // En el POS solo se usa IGV estándar (gravado, código 10); si no existe, el primero de la lista.
+            defaultAffectationIgvTypeId() {
+                const std = this.affectation_igv_types.find(o => String(o.id) === '10')
+                if (std) return std.id
+                return (this.affectation_igv_types.length > 0) ? this.affectation_igv_types[0].id : null
+            },
             onSuccess(response, file, fileList) {
                 if (response.success) {
                     this.form.image = response.data.filename
@@ -352,8 +358,8 @@
             resetForm() {
                 this.initForm()
                 this.activeName = 'first'
-                this.form.sale_affectation_igv_type_id = (this.affectation_igv_types.length > 0)?this.affectation_igv_types[0].id:null
-                this.form.purchase_affectation_igv_type_id = (this.affectation_igv_types.length > 0)?this.affectation_igv_types[0].id:null
+                this.form.sale_affectation_igv_type_id = this.defaultAffectationIgvTypeId()
+                this.form.purchase_affectation_igv_type_id = this.defaultAffectationIgvTypeId()
             },
             create() {
                 this.titleDialog = (this.recordId)? 'Editar Producto':'Nuevo Producto'

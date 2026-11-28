@@ -127,11 +127,15 @@
             </cac:TaxSubtotal>
         </cac:TaxTotal>
         @endif
+        @php($igv_percent = \App\CoreFacturalo\Helpers\Sunat\SummaryTaxRate::igv($doc))
         <cac:TaxTotal>
             <cbc:TaxAmount currencyID="{{ $doc->currency_type_id }}">{{ $doc->total_igv }}</cbc:TaxAmount>
             <cac:TaxSubtotal>
                 <cbc:TaxAmount currencyID="{{ $doc->currency_type_id }}">{{ $doc->total_igv }}</cbc:TaxAmount>
                 <cac:TaxCategory>
+                    @if($igv_percent !== null)
+                    <cbc:Percent>{{ $igv_percent }}</cbc:Percent>
+                    @endif
                     <cac:TaxScheme>
                         <cbc:ID>1000</cbc:ID>
                         <cbc:Name>IGV</cbc:Name>

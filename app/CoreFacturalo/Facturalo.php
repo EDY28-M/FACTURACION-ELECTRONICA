@@ -18,6 +18,7 @@ use Mpdf\Config\ConfigVariables;
 use App\Models\Tenant\Perception;
 use App\Mail\Tenant\DocumentEmail;
 use App\Models\Tenant\Configuration;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Modules\Finance\Traits\FinanceTrait;
 use App\CoreFacturalo\WS\Client\WsClient;
@@ -873,6 +874,25 @@ class Facturalo
         $extService->setCodeProvider(new XmlErrorCodeProvider());
         $res = $extService->getStatus($ticket);
         if(!$res->isSuccess()) {
+            if ($res->isPending() || $res->isTemporary()) {
+                // Still processing, or SUNAT/network could not answer: the ticket and the state stay as they are
+                // and the same ticket is queried again later. Nothing is resent and nothing is rejected.
+                $this->response = [
+                    'sent' => true,
+                    'pending' => true,
+                    'temporary' => $res->isTemporary(),
+                    'ticket' => $ticket,
+                    'code' => $res->getError()->getCode(),
+                    'description' => $res->isTemporary()
+                        ? "SUNAT no pudo responder la consulta del ticket {$ticket} (".trim((string) $res->getError()->getMessage())."). El ticket sigue pendiente: vuelva a consultar."
+                        : "El ticket {$ticket} aún se está procesando en SUNAT. Vuelva a consultar.",
+                    'status_code' => $res->isPending() ? 98 : null,
+                ];
+                Log::warning('Ticket query pending', ['ticket' => $ticket, 'response' => $this->response]);
+
+                return;
+            }
+
             throw new Exception("Code: {$res->getError()->getCode()}; Description: {$res->getError()->getMessage()}");
         } else {
             $cdrResponse = $res->getCdrResponse();

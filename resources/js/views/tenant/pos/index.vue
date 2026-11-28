@@ -269,7 +269,6 @@
                                                 >&#9998;</span
                                                 >
                                             </button>
-                                            ({{ item.unit_type_id }})
                                             {{ item.currency_type_symbol }}
                                             {{ item.sale_unit_price }}
                                         </h5>
@@ -602,7 +601,7 @@
                                 <template v-for="(item, index) in form.items">
                                     <tr :key="index">
                                         <td style="width: 10px; text-align: center; vertical-align: top" class="pos-list-label">
-                                            {{ item.unit_type_id }}
+                                            {{ item.unit_type_id !== 'NIU' ? item.unit_type_id : '' }}
                                         </td>
                                         <td style="width: 80px; vertical-align: top">
                                             <el-input v-model="item.item.aux_quantity"
@@ -689,55 +688,14 @@
                         >
                             <table class="tn-pos-totals">
                                 <tr
-                                    v-if="form.total_exonerated > 0"
+                                    v-if="form.total_igv > 0"
                                     class="font-weight-semibold  m-0"
                                 >
-                                    <td class="font-weight-semibold">
-                                        OP.EXONERADAS
-                                    </td>
+                                    <td class="font-weight-semibold">Subtotal</td>
                                     <td class="font-weight-semibold">:</td>
                                     <td class="text-right text-blue">
                                         {{ currency_type.symbol }}
-                                        {{ toAmount(form.total_exonerated) }}
-                                    </td>
-                                </tr>
-                                <tr
-                                    v-if="form.total_free > 0"
-                                    class="font-weight-semibold  m-0"
-                                >
-                                    <td class="font-weight-semibold">
-                                        OP.GRATUITAS
-                                    </td>
-                                    <td class="font-weight-semibold">:</td>
-                                    <td class="text-right text-blue">
-                                        {{ currency_type.symbol }}
-                                        {{ toAmount(form.total_free) }}
-                                    </td>
-                                </tr>
-                                <tr
-                                    v-if="form.total_unaffected > 0"
-                                    class="font-weight-semibold  m-0"
-                                >
-                                    <td class="font-weight-semibold">
-                                        OP.INAFECTAS
-                                    </td>
-                                    <td class="font-weight-semibold">:</td>
-                                    <td class="text-right text-blue">
-                                        {{ currency_type.symbol }}
-                                        {{ toAmount(form.total_unaffected) }}
-                                    </td>
-                                </tr>
-                                <tr
-                                    v-if="form.total_taxed > 0"
-                                    class="font-weight-semibold  m-0"
-                                >
-                                    <td class="font-weight-semibold">
-                                        OP.GRAVADA
-                                    </td>
-                                    <td class="font-weight-semibold">:</td>
-                                    <td class="text-right text-blue">
-                                        {{ currency_type.symbol }}
-                                        {{ toAmount(form.total_taxed) }}
+                                        {{ toAmount(Number(form.total || 0) - Number(form.total_igv || 0) - Number(form.total_plastic_bag_taxes || 0)) }}
                                     </td>
                                 </tr>
                                 <tr

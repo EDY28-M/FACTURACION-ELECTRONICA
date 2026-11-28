@@ -16,6 +16,7 @@ class Document extends ModelTenant
     protected $fillable = [
         'user_id',
         'external_id',
+        'idempotency_key',
         'establishment_id',
         'establishment',
         'soap_type_id',

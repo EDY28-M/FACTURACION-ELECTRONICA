@@ -3109,3 +3109,47 @@ html:not(.dashboard-system) .pf-dialog .avatar-uploader .el-upload { width: 100%
 @media (max-width: 767px) {
     html:not(.dashboard-system) .pf-dialog .el-dialog__body { padding: 8px 16px 16px; }
 }
+
+/* Compactar listados: menos aire vertical (2026-11-25). */
+/* "Mostrar/Ocultar columnas" va en la misma línea del título de la tarjeta, no en una fila propia. */
+html:not(.dashboard-system) :is(.tn-content, .el-dialog__wrapper) .card:has(> .data-table-visible-columns) {
+    position: relative;
+}
+html:not(.dashboard-system) :is(.tn-content, .el-dialog__wrapper) .data-table-visible-columns {
+    position: absolute;
+    top: 18px;
+    right: 24px;
+    padding: 0;
+    z-index: 5;
+}
+html:not(.dashboard-system) :is(.tn-content, .el-dialog__wrapper) .data-table-visible-columns .el-button {
+    height: 36px;
+}
+html:not(.dashboard-system) :is(.tn-content, .el-dialog__wrapper) .page-header { margin: 4px 0 20px; }
+html:not(.dashboard-system) :is(.tn-content, .el-dialog__wrapper) .card { margin-bottom: 22px; }
+html:not(.dashboard-system) :is(.tn-content, .el-dialog__wrapper) .card-header,
+html:not(.dashboard-system) :is(.tn-content, .el-dialog__wrapper) .card-header.bg-info,
+html:not(.dashboard-system) :is(.tn-content, .el-dialog__wrapper) .card-header.bg-primary {
+    padding: 20px 24px 4px;
+}
+html:not(.dashboard-system) :is(.tn-content, .el-dialog__wrapper) .card > .card-body,
+html:not(.dashboard-system) :is(.tn-content, .el-dialog__wrapper) .card > .tab-content {
+    padding: 22px 24px 26px;
+}
+html:not(.dashboard-system) :is(.tn-content, .el-dialog__wrapper) .data-table-visible-columns + .card-body {
+    padding-top: 16px;
+}
+html:not(.dashboard-system) :is(.tn-content, .el-dialog__wrapper) .card-body .row > [class*="col-"].pb-2 {
+    padding-bottom: 10px !important;
+}
+html:not(.dashboard-system) :is(.tn-content, .el-dialog__wrapper) .table > thead > tr > th {
+    padding: 12px 14px;
+}
+html:not(.dashboard-system) :is(.tn-content, .el-dialog__wrapper) .table > tbody > tr > td {
+    padding: 13px 14px;
+}
+@media (max-width: 767px) {
+    html:not(.dashboard-system) :is(.tn-content, .el-dialog__wrapper) .card > .card-body,
+    html:not(.dashboard-system) :is(.tn-content, .el-dialog__wrapper) .card > .tab-content { padding: 12px; }
+    html:not(.dashboard-system) :is(.tn-content, .el-dialog__wrapper) .data-table-visible-columns { position: static; padding: 10px 12px 0; }
+}

@@ -10,17 +10,43 @@ use Modules\Document\Models\SeriesConfiguration;
 
 class Functions
 {
+    /**
+     * Next correlative for a series.
+     *
+     * Inside a transaction the series row is locked first (released on commit/rollback), so two
+     * concurrent sales of the same series are serialized and the second one sees the first one's
+     * number. The last number is then read with a locking (current) read: a plain SELECT would
+     * use the transaction snapshot taken earlier and could still miss the other sale.
+     * The unique index documents_fiscal_key_unique is the last line of defence.
+     */
     public static function newNumber($soap_type_id, $document_type_id, $series, $number, $model)
     {
 
         if ($number === '#') {
 
-            $document = $model::select('number')
+            $inTransaction = (new $model)->getConnection()->transactionLevel() > 0;
+
+            if ($inTransaction) {
+                Series::where('number', $series)
+                    ->where('document_type_id', $document_type_id)
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->get();
+            }
+
+            // Only the number is needed: no eager loaded relations (they would be read for nothing).
+            $query = $model::select('number')
+                                    ->setEagerLoads([])
                                     ->where('soap_type_id', $soap_type_id)
                                     ->where('document_type_id', $document_type_id)
                                     ->where('series', $series)
-                                    ->orderBy('number', 'desc')
-                                    ->first();
+                                    ->orderBy('number', 'desc');
+
+            if ($inTransaction) {
+                $query->lockForUpdate();
+            }
+
+            $document = $query->first();
 
             if($document){
 
@@ -47,6 +73,20 @@ class Functions
         //     return ($document)?(int)$document->number+1:1;
         // }
         // return $number;
+    }
+
+    /**
+     * Idempotency key of a sale attempt (POS / API). Anything that is not a short token is ignored.
+     */
+    public static function idempotencyKey($inputs)
+    {
+        $key = $inputs['idempotency_key'] ?? null;
+
+        if (!is_string($key) || !preg_match('/^[A-Za-z0-9_-]{16,64}$/', $key)) {
+            return null;
+        }
+
+        return $key;
     }
 
     public static function filename($company, $document_type_id, $series, $number)

@@ -81,33 +81,65 @@ class VoidedController extends Controller
         });
 
         $response = $fact->getResponse();
+        $pending = !empty($response['pending']);
 
         return [
-            'success' => true,
+            'success' => !$pending,
+            'pending' => $pending,
             'message' => $response['description'],
         ];
     }
 
     public function status_masive()
     {
+        $summary = $this->consultPendingVoided();
 
-        $records = Voided::where('state_type_id', '03')->get();
-
-        $fact = DB::connection('tenant')->transaction(function () use($records) {
-
-            foreach ($records as $document) {
-
-                $facturalo = new Facturalo();
-                $facturalo->setDocument($document);
-                $facturalo->setType('voided');
-                $facturalo->statusSummary($document->ticket);
-            }
-        });
+        $message = "Consulta masiva ejecutada: {$summary['consulted']} consultada(s)";
+        if ($summary['pending'] > 0) {
+            $message .= ", {$summary['pending']} aún pendiente(s) en SUNAT (se volverán a consultar)";
+        }
+        if ($summary['failed'] > 0) {
+            $message .= ", {$summary['failed']} con error";
+        }
 
         return [
-            'success' => true,
-            'message' => "Consulta masiva ejecutada.",
+            'success' => $summary['failed'] === 0,
+            'message' => $message.'.',
         ];
+    }
+
+    /**
+     * Each voided communication is queried in its own transaction: one that SUNAT cannot answer yet
+     * (or that fails) must not undo the ones already confirmed.
+     */
+    public function consultPendingVoided()
+    {
+        $result = ['consulted' => 0, 'pending' => 0, 'failed' => 0];
+
+        foreach (Voided::where('state_type_id', '03')->get() as $document) {
+            try {
+                $fact = DB::connection('tenant')->transaction(function () use ($document) {
+                    $facturalo = new Facturalo();
+                    $facturalo->setDocument($document);
+                    $facturalo->setType('voided');
+                    $facturalo->statusSummary($document->ticket);
+
+                    return $facturalo;
+                });
+
+                $response = $fact->getResponse();
+                if (!empty($response['pending'])) {
+                    $result['pending']++;
+                } else {
+                    $result['consulted']++;
+                }
+            } catch (\Throwable $e) {
+                $result['failed']++;
+                \Log::warning("Voided {$document->identifier}: ticket query failed: ".$e->getMessage());
+            }
+        }
+
+        return $result;
     }
 
     public function destroy($voided_id)

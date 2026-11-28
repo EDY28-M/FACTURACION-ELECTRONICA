@@ -17,6 +17,8 @@ use App\Models\Tenant\Company;
 use Modules\Item\Models\Brand;
 use App\Models\Tenant\Document;
 use App\CoreFacturalo\Facturalo;
+use App\CoreFacturalo\Helpers\Sunat\DocumentIdempotency;
+use Illuminate\Database\QueryException;
 use App\Imports\DocumentsImport;
 use App\Models\Tenant\StateType;
 use Modules\Item\Models\Category;
@@ -405,18 +407,38 @@ class DocumentController extends Controller
 
     public function store(DocumentRequest $request)
     {
-        $fact = DB::connection('tenant')->transaction(function () use ($request) {
-            $facturalo = new Facturalo();
-            $facturalo->save($request->all());
-            $facturalo->createXmlUnsigned();
-            $facturalo->signXmlUnsigned();
-            $facturalo->updateHash();
-            $facturalo->updateQr();
-            $facturalo->createPdf();
-            $facturalo->senderXmlSignedBill();
+        $idempotencyKey = $request->input('idempotency_key');
 
-            return $facturalo;
-        });
+        // Retry of a sale that was already issued: return it, never issue a second one.
+        $existing = DocumentIdempotency::existing($idempotencyKey, $request->input('total'));
+        if ($existing) {
+            return DocumentIdempotency::replayResponse($existing);
+        }
+
+        try {
+            $fact = DB::connection('tenant')->transaction(function () use ($request) {
+                $facturalo = new Facturalo();
+                $facturalo->save($request->all());
+                $facturalo->createXmlUnsigned();
+                $facturalo->signXmlUnsigned();
+                $facturalo->updateHash();
+                $facturalo->updateQr();
+                $facturalo->createPdf();
+                $facturalo->senderXmlSignedBill();
+
+                return $facturalo;
+            });
+        } catch (QueryException $e) {
+            // Two identical requests at the same time: the loser finds the winner's document.
+            $existing = DocumentIdempotency::isDuplicateKey($e)
+                ? DocumentIdempotency::existing($idempotencyKey, $request->input('total'))
+                : null;
+            if (!$existing) {
+                throw $e;
+            }
+
+            return DocumentIdempotency::replayResponse($existing);
+        }
 
         $document = $fact->getDocument();
         $response = $fact->getResponse();

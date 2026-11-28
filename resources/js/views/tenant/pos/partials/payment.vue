@@ -38,7 +38,7 @@
                             <p class="font-weight-semibold mb-0">SUBTOTAL</p>
                         </div>
                         <div class="col-sm-6 py-1 text-right">
-                            <p class="font-weight-semibold mb-0">{{currencyTypeActive.symbol}} {{ toAmount(form.total_taxed) }}</p>
+                            <p class="font-weight-semibold mb-0">{{currencyTypeActive.symbol}} {{ toAmount(Number(form.total || 0) - Number(form.total_igv || 0) - Number(form.total_plastic_bag_taxes || 0)) }}</p>
                         </div>
                     </div>
                     <div class="row m-0 p-0 bg-white h-17 d-flex align-items-center">
@@ -64,7 +64,7 @@
                             <p class="font-weight-semibold mb-0">SUBTOTAL</p>
                         </div>
                         <div class="col-sm-6 py-1 text-right">
-                            <p class="font-weight-semibold mb-0">{{currencyTypeActive.symbol}} {{ toAmount(form.total_taxed) }}</p>
+                            <p class="font-weight-semibold mb-0">{{currencyTypeActive.symbol}} {{ toAmount(Number(form.total || 0) - Number(form.total_igv || 0) - Number(form.total_plastic_bag_taxes || 0)) }}</p>
                         </div>
                     </div>
                     <div class="row m-0 p-0 bg-white h-25 d-flex align-items-center">
@@ -868,6 +868,12 @@
                 this.cleanLocalStoragePayment()
                 this.$eventHub.$emit('cancelSale')
             },
+            newIdempotencyKey() {
+                if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+                    return window.crypto.randomUUID()
+                }
+                return 'pos-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12)
+            },
             cleanLocalStoragePayment(){
 
                 this.setLocalStoragePayment('amount', null)
@@ -950,6 +956,11 @@
                     this.resource_documents = "documents";
                     this.resource_payments = "document_payments";
                     this.resource_options = this.resource_documents;
+                    // One key per sale attempt: if the answer is lost and the cashier retries, the server
+                    // returns the receipt already issued instead of issuing another one.
+                    if (!this.form.idempotency_key) {
+                        this.$set(this.form, 'idempotency_key', this.newIdempotencyKey())
+                    }
                     await this.asignPlateNumberToItems()
                 }
 

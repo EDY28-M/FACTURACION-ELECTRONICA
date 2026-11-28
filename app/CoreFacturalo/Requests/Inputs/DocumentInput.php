@@ -136,6 +136,12 @@ class DocumentInput
             'fee' => Functions::valueKeyInArray($inputs, 'fee', []),
         ];
 
+        // Only sent when present, so the insert also works on tenants not yet migrated.
+        $idempotencyKey = Functions::idempotencyKey($inputs);
+        if ($idempotencyKey !== null) {
+            $data['idempotency_key'] = $idempotencyKey;
+        }
+
         // Credit note type 13: only payment terms change; amounts are zero and cuotas are validated.
         if ($data['type'] === 'credit' && CreditNotePaymentAdjustment::isType($data['note']['note_credit_type_id'])) {
             $data['fee'] = CreditNotePaymentAdjustment::validatedFees(
